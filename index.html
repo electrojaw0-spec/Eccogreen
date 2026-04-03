@@ -548,10 +548,8 @@ let ideas = [], saved = [], chatHist = [], chatBusy = false;
 // gemini-1.5-flash: stable, fast, free-tier friendly
  const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-const genAI = new GoogleGenerativeAI("YOUR_API_KEY");
-const model = genAI.getGenerativeModel({ model: "gemini-3-flash-preview" });
+const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=YOUR_API_KEY";
 
-const result = await model.generateContent("Hello!");
 
 async function geminiRequest(contents, systemText) {
   if (!apiKey) { openModal(); throw new Error('no_key'); }
