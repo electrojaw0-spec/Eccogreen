@@ -547,24 +547,36 @@ let ideas = [], saved = [], chatHist = [], chatBusy = false;
 // ===== GEMINI API =====
 // gemini-1.5-flash: stable, fast, free-tier friendly
 // To this:
-const model = "gemini-2.5-flash-lite"; 
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+async function geminiRequest(userInput) {
+  console.log("Starting request with key:", apiKey ? "Key Found" : "No Key");
+  
+  const model = "gemini-2.5-flash-lite"; 
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
-async function geminiRequest(contents, systemText) {
-  if (!apiKey) { openModal(); throw new Error('no_key'); }
+  const body = {
+    contents: [{ parts: [{ text: userInput }] }]
+  };
 
   try {
-    const res = await fetch(GEMINI_URL + '?key=' + encodeURIComponent(apiKey), {
+    const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: contents }) // Ensure contents is formatted correctly
+      body: JSON.stringify(body)
     });
 
+    const data = await res.json();
+    console.log("API Response:", data);
+
     if (!res.ok) {
-      const errorData = await res.json();
-      console.error("API Error:", errorData);
-      throw new Error('API Response was not OK');
+      throw new Error(data.error?.message || "API Error");
     }
+
+    return data;
+  } catch (err) {
+    console.error("Full Error:", err);
+    alert("Error: " + err.message); // This will tell you exactly why it's not responding
+  }
+}
 
     const data = await res.json();
     return data;
