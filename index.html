@@ -546,8 +546,8 @@ let ideas = [], saved = [], chatHist = [], chatBusy = false;
 
 // ===== GEMINI API =====
 // gemini-1.5-flash: stable, fast, free-tier friendly
-const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent';
-
+// To this:
+const model = "models/gemini-3.1-flash-lite-preview";
 async function geminiRequest(contents, systemText) {
   if (!apiKey) { openModal(); throw new Error('no_key'); }
 
