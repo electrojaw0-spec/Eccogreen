@@ -547,7 +547,7 @@ let ideas = [], saved = [], chatHist = [], chatBusy = false;
 // ===== GEMINI API =====
 // gemini-1.5-flash: stable, fast, free-tier friendly
 // To this:
-const model = "models/gemini-3.1-flash-lite-preview";
+const model = "gemini-2.5-flash";
 async function geminiRequest(contents, systemText) {
   if (!apiKey) { openModal(); throw new Error('no_key'); }
 
