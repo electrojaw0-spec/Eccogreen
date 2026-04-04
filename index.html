@@ -547,27 +547,34 @@ let ideas = [], saved = [], chatHist = [], chatBusy = false;
 // ===== GEMINI API =====
 // gemini-1.5-flash: stable, fast, free-tier friendly
 // To this:
-const model = "gemini-2.5-flash";
+const model = "gemini-2.5-flash-lite"; 
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
 async function geminiRequest(contents, systemText) {
   if (!apiKey) { openModal(); throw new Error('no_key'); }
 
-  const body = {
-    contents,
-    generationConfig: { temperature: 0.85, maxOutputTokens: 2048 }
-  };
-  if (systemText) body.systemInstruction = { parts: [{ text: systemText }] };
-
-  let res, data;
   try {
-    res  = await fetch(GEMINI_URL + '?key=' + encodeURIComponent(apiKey), {
+    const res = await fetch(GEMINI_URL + '?key=' + encodeURIComponent(apiKey), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      body: JSON.stringify({ contents: contents }) // Ensure contents is formatted correctly
     });
-    data = await res.json();
+
+    if (!res.ok) {
+      const errorData = await res.json();
+      console.error("API Error:", errorData);
+      throw new Error('API Response was not OK');
+    }
+
+    const data = await res.json();
+    return data;
+    
   } catch (netErr) {
+    console.error(netErr);
     throw new Error('Network error — check your internet connection and try again.');
   }
+}
+
 
   if (!res.ok) {
     const msg = data?.error?.message || res.statusText || 'Unknown API error';
