@@ -547,29 +547,36 @@ let ideas = [], saved = [], chatHist = [], chatBusy = false;
 // ===== GEMINI API =====
 // gemini-1.5-flash: stable, fast, free-tier friendly
 // To this:
-async function geminiRequest(userInput) {
-  console.log("Starting request with key:", apiKey ? "Key Found" : "No Key");
-  
-  const model = "gemini-2.5-flash-lite"; 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+const model = "gemini-2.5-flash-lite"; 
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-  const body = {
-    contents: [{ parts: [{ text: userInput }] }]
-  };
+async function geminiRequest(userInput) {
+  if (!apiKey) { openModal(); throw new Error('no_key'); }
+
+  // 2026 Strict Formatting
+  const formattedContent = [
+    { role: "user", parts: [{ text: userInput }] }
+  ];
 
   try {
-    const res = await fetch(url, {
+    const res = await fetch(`${GEMINI_URL}?key=${apiKey}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      body: JSON.stringify({ contents: formattedContent })
     });
 
     const data = await res.json();
-    console.log("API Response:", data);
-
+    
     if (!res.ok) {
-      throw new Error(data.error?.message || "API Error");
+      console.error("Google says:", data.error.message);
+      throw new Error(data.error.message);
     }
+
+    return data;
+  } catch (netErr) {
+    throw new Error('Network error — Try a stable 4G spot or wait 2 mins for the API key to activate.');
+  }
+}
 
     return data;
   } catch (err) {
